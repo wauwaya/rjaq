@@ -2446,6 +2446,24 @@ class Flags(unittest.TestCase):
             self.assertEqual(dst.read_bytes(), src.read_bytes())
             self.assertEqual(set(src.parent.iterdir()), {src, dst})
 
+    def test_invalid_signed_regex_escape_does_not_replace_files(self):
+        query = r'gsub("\\x{+41}";"X")'
+        with tempfile.TemporaryDirectory() as directory:
+            src = Path(directory) / "source.json"
+            dst = Path(directory) / "dest.json"
+            original = b'"ID-A-42"\\n'
+            src.write_bytes(original)
+            dst.write_bytes(b"old\\n")
+            self.check(["-ci", query, src], status=5)
+            self.assertEqual(src.read_bytes(), original)
+            self.check(["-co", dst, query, src], status=5)
+            self.assertEqual(src.read_bytes(), original)
+            self.assertEqual(dst.read_bytes(), b"old\\n")
+
+            missing = Path(directory) / "missing.json"
+            self.check(["-co", missing, query, src], status=5)
+            self.assertFalse(missing.exists())
+
     def test_record_boundaries(self):
         self.check(["--to", "raw0"], b'"hi" 0 null', b'hi\0000\0null\0')
         self.check(["-n", "--to", "raw0", "[0,255] | tobytes"], status=2)
