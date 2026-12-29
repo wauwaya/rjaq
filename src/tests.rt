@@ -2155,6 +2155,11 @@ fn regex_group_flags_override_global_shorthand() {
         r#""a""#,
         &["[true,true,true]"],
     );
+    check(
+        r#"[try ("a"|test("\\x{+41}")) catch ., try ("a"|test("\\u+041")) catch ., "a"|test("\\x{41}")]"#,
+        "null",
+        &[r#"["invalid code point","invalid code point",true]"#],
+    );
 }
 
 #[test]
