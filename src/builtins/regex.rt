@@ -218,7 +218,11 @@ impl Parser {
                             if self.eat('}') {
                                 break;
                             }
-                            hex.push(self.read()?);
+                            let digit = self.read()?;
+                            if !digit.is_ascii_hexdigit() {
+                                return Err(error("invalid code point"));
+                            }
+                            hex.push(digit);
                         }
                     } else {
                         let size = match esc {
